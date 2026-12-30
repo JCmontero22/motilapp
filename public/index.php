@@ -57,7 +57,7 @@ try {
         echo json_encode(['ok' => false, 'error' => $mensaje], JSON_UNESCAPED_UNICODE);
     } else {
         header('Content-Type: text/html; charset=utf-8');
-        // Sin sesión en el encabezado: si lo que falla es la base de datos, esta página igual se ve.
-        echo Vista::crear('plantilla', ['titulo' => 'No pudimos abrir esta página', 'privada' => true, 'cuenta' => '', 'contenido' => Vista::crear('error', ['mensaje' => $mensaje])]);
+        // Solo se pregunta por el administrador: no usa la base de datos, así que esta página se ve aunque ella falle.
+        echo Vista::crear('plantilla', ['titulo' => 'No pudimos abrir esta página', 'privada' => true, 'cuenta' => Usuario::esAdmin() ? 'admin' : '', 'contenido' => Vista::crear('error', ['mensaje' => $mensaje])]);
     }
 }
