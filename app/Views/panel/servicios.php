@@ -1,0 +1,3 @@
+<div class="row sp"><h2>Servicios y precios</h2><button class="btn sm" data-ventana="<?= url('/panel/servicios/nuevo') ?>">Agregar<span class="lg">&nbsp;servicio</span></button></div>
+<div class="items"><?php foreach ($servicios as $s): ?><button class="item <?= $s['activo'] ? '' : 'off' ?>" data-ventana="<?= url("/panel/servicios/{$s['id']}") ?>"><span><b><?= e($s['nombre']) ?></b><small><?= e(implode(' · ', array_filter([duracion($s['duracion']), $s['descripcion'], $s['activo'] ? '' : 'Oculto']))) ?></small></span><strong><?= dinero($s['precio']) ?></strong><?= icono('next') ?></button><?php endforeach ?>
+<?php if (!$servicios): ?><p class="mute">Aún no tienes servicios. Agrega el primero, por ejemplo un corte.</p><?php endif ?></div>

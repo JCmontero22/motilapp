@@ -1,0 +1,1 @@
+<dl><?php foreach ($pagos as $p): ?><div><dt><?= fecha_larga($p['fecha']) ?><br><small><?= $p['meses'] == 1 ? '1 mes' : e($p['meses']) . ' meses' ?>, hasta el <?= fecha_corta($p['hasta']) ?><?= $p['nota'] ? ' · ' . e($p['nota']) : '' ?></small></dt><dd><?= dinero($p['valor']) ?></dd></div><?php endforeach ?></dl>

@@ -1,0 +1,1 @@
+<?php if ($b['logo']): ?><img class="mono" src="<?= e(url("/logos/{$b['logo']}")) ?>" alt=""><?php else: ?><span class="mono" style="--c:<?= e($b['color']) ?>" aria-hidden="true"><?= e(iniciales($b['nombre'])) ?></span><?php endif ?>

@@ -1,0 +1,2 @@
+<form data-ajax action="<?= url('/panel/horario') ?>" class="stackv"><h2>Horario de la barbería</h2><div><?= parte('horario', ['horario' => $horario, 'p' => 'h']) ?></div>
+<div><?= parte('dias', ['titulo' => 'Días cerrados', 'ayuda' => 'Festivos o vacaciones: ese día nadie puede agendar.', 'dias' => $cerrados, 'hoy' => $hoy]) ?></div><p class="err" role="alert"></p><div><button class="btn">Guardar horario</button></div></form>

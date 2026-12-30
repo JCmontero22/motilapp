@@ -1,0 +1,3 @@
+<?php $enlace = url("/{$barberia['slug']}"); ?>
+<div class="stackv"><?= parte('titulo', ['titulo' => 'Comparte tu enlace']) ?><p>Tus clientes entran directo a tu barbería, sin ver las demás.</p><p class="when" style="overflow-wrap:anywhere;font-weight:500"><?= e($enlace) ?></p><p class="err" role="alert"></p>
+<div class="acts"><button class="btn" data-copiar="<?= e($enlace) ?>">Copiar enlace</button><a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/?text=<?= rawurlencode("Reserva tu cita en {$barberia['nombre']}: $enlace") ?>">Enviar por WhatsApp</a><a class="btn alt" href="<?= e($enlace) ?>">Ver mi página</a></div></div>

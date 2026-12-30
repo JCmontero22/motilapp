@@ -1,0 +1,3 @@
+<fieldset class="stackv" style="gap:10px" data-dias><legend><?= e($titulo) ?></legend><p class="mute"><?= e($ayuda) ?></p>
+<div class="row"><input type="date" class="nuevo-dia" aria-label="Fecha" style="width:auto"><button type="button" class="btn alt" data-agregar-dia>Agregar día</button></div>
+<div class="chips"><?php foreach ($dias as $d): if ($d < $hoy) continue; ?><span class="chip"><input type="hidden" name="dias[]" value="<?= e($d) ?>"><?= fecha_corta($d) ?><button type="button" data-quitar-dia aria-label="Quitar <?= fecha_corta($d) ?>">×</button></span><?php endforeach ?></div></fieldset>

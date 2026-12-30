@@ -1,0 +1,55 @@
+<?php
+declare(strict_types=1);
+
+// Única entrada de la aplicación: toda visita llega aquí y el enrutador elige el controlador.
+use App\Core\Config;
+use App\Core\Enrutador;
+use App\Core\ErrorUsuario;
+use App\Core\Sesion;
+use App\Core\Vista;
+
+require dirname(__DIR__) . '/app/arranque.php';
+
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: DENY');
+header('Referrer-Policy: same-origin');
+header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
+
+$metodo = $_SERVER['REQUEST_METHOD'] === 'HEAD' ? 'GET' : $_SERVER['REQUEST_METHOD'];
+try {
+    Sesion::iniciar();
+    if ($metodo !== 'GET') {
+        Sesion::comprobarCsrf();
+    }
+    $ruta = rawurldecode((string) parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
+    $base = (string) parse_url(Config::get('url'), PHP_URL_PATH);
+    if ($base !== '' && str_starts_with($ruta, $base)) {
+        $ruta = substr($ruta, strlen($base));
+    }
+    $enrutador = new Enrutador();
+    (require RAIZ . '/config/rutas.php')($enrutador);
+    $enrutador->despachar($metodo, '/' . trim($ruta, '/'));
+} catch (Throwable $e) {
+    [$estado, $mensaje] = match (true) {
+        $e instanceof ErrorUsuario => [$e->estado, $e->getMessage()],
+        // Dos personas guardaron el mismo enlace o correo a la vez.
+        $e instanceof PDOException && $e->getCode() === '23000' => [409, 'Ese dato ya existe. Revisa e intenta de nuevo.'],
+        default => [500, 'Algo falló de nuestro lado. Intenta de nuevo en un momento.'],
+    };
+    if ($estado === 500 || $e instanceof PDOException) {
+        error_log((string) $e);
+    }
+    if ($estado === 500 && Config::get('mostrar_errores')) {
+        $mensaje = $e->getMessage();
+    }
+    http_response_code($estado);
+    header('Cache-Control: no-store');
+    if ($metodo !== 'GET' || es_ajax()) {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['ok' => false, 'error' => $mensaje], JSON_UNESCAPED_UNICODE);
+    } else {
+        header('Content-Type: text/html; charset=utf-8');
+        // Sin sesión en el encabezado: si lo que falla es la base de datos, esta página igual se ve.
+        echo Vista::crear('plantilla', ['titulo' => 'No pudimos abrir esta página', 'privada' => true, 'cuenta' => '', 'contenido' => Vista::crear('error', ['mensaje' => $mensaje])]);
+    }
+}

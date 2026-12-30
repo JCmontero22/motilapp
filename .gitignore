@@ -1,0 +1,5 @@
+config/config.php
+public/logos/*
+!public/logos/.htaccess
+almacen/sesiones/*
+!almacen/sesiones/.gitkeep

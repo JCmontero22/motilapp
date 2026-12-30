@@ -1,0 +1,7 @@
+<?php $id = $servicio['id']; $ruta = url('/panel/servicios/' . ($id ?: 'nuevo')); ?>
+<form class="stackv" data-ajax action="<?= $ruta ?>"><?= parte('titulo', ['titulo' => $id ? 'Editar servicio' : 'Nuevo servicio']) ?>
+<label class="f">Nombre<input id="s-name" name="nombre" value="<?= e($servicio['nombre']) ?>" maxlength="60" required></label>
+<div class="two"><label class="f">Precio en pesos<input id="s-price" name="precio" type="text" inputmode="numeric" data-dinero autocomplete="off" maxlength="13" placeholder="$25.000" value="<?= $servicio['precio'] === null ? '' : dinero($servicio['precio']) ?>" required></label><label class="f">Duración en minutos<input id="s-dur" name="duracion" type="number" inputmode="numeric" min="5" max="480" step="5" value="<?= $servicio['duracion'] ?>" required></label></div>
+<label class="f">Descripción (opcional)<input id="s-desc" name="descripcion" value="<?= e($servicio['descripcion']) ?>" maxlength="140"></label>
+<label class="c"><input type="checkbox" name="activo" value="1" <?= $servicio['activo'] ? 'checked' : '' ?>> Mostrar a los clientes</label><p class="err" role="alert"></p>
+<div class="acts"><button class="btn">Guardar servicio</button><?php if ($id): ?><button type="button" class="btn bad" data-confirmar="<?= "$ruta/eliminar" ?>" data-titulo="¿Eliminar este servicio?" data-texto="Las citas ya agendadas se mantienen. Si solo quieres dejar de ofrecerlo un tiempo, ocúltalo." data-boton="Eliminar servicio">Eliminar</button><?php endif ?></div></form>

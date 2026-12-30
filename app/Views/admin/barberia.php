@@ -1,0 +1,12 @@
+<?php use App\Services\Suscripcion; $ruta = url("/admin/barberias/{$b['id']}"); ?>
+<div class="stackv"><?= parte('titulo', ['titulo' => $b['nombre']]) ?>
+<?= parte('datos', ['filas' => [
+    'Estado' => Suscripcion::NOMBRES[$sus->estado], ($sus->faltan < 0 ? 'Venció' : 'Vence') => fecha_larga($sus->hasta),
+    'Se pausa el' => $sus->estado === Suscripcion::PLAZO ? fecha_larga($sus->sePausa) : '', 'Pausada desde' => $sus->estado === Suscripcion::PAUSADA ? fecha_larga($sus->sePausa) : '',
+    'Correo' => $b['correo'], 'Teléfono' => $b['telefono'], 'Ciudad' => $b['ciudad'], 'Registrada' => fecha_larga($b['creada_en']), 'Citas en 30 días' => $b['recientes'],
+]]) ?>
+<button class="btn alt" data-ventana="<?= "$ruta/aviso" ?>">Enviar aviso por WhatsApp</button>
+<form class="stackv" data-ajax action="<?= "$ruta/pago" ?>"><h3>Registrar un pago</h3><div class="two"><label class="f">Meses que pagó<select id="pay-m" name="meses" data-precio="<?= e($ajustes['precio']) ?>"><?php foreach ([1, 3, 6, 12] as $m): ?><option value="<?= $m ?>"><?= $m === 1 ? '1 mes' : "$m meses" ?></option><?php endforeach ?></select></label><label class="f">Valor recibido en pesos<input id="pay-a" name="valor" type="text" inputmode="numeric" data-dinero autocomplete="off" maxlength="13" value="<?= dinero($ajustes['precio']) ?>" required></label></div><label class="f">Nota (opcional)<input name="nota" maxlength="120" placeholder="Nequi, transferencia, número de comprobante"></label><p class="err" role="alert"></p><button class="btn">Registrar pago</button></form>
+<form class="stackv" data-ajax action="<?= "$ruta/vencimiento" ?>"><h3>Cambiar el vencimiento</h3><p class="mute">Para dar días de cortesía o corregir una fecha, sin registrar un pago.</p><div class="row" style="flex-wrap:nowrap"><input id="unt" name="fecha" type="date" value="<?= e($sus->hasta) ?>" aria-label="Nuevo vencimiento" required><button class="btn alt">Guardar</button></div><p class="err" role="alert"></p></form>
+<div><h3>Pagos</h3><?php if ($pagos): ?><?= parte('pagos', ['pagos' => $pagos]) ?><button class="btn bad sm" data-confirmar="<?= "$ruta/anular" ?>" data-titulo="¿Anular el último pago?" data-texto="Se borra ese pago y el vencimiento vuelve a la fecha anterior." data-boton="Anular pago">Anular el último pago</button><?php else: ?><p class="mute">Todavía no hay pagos.</p><?php endif ?></div>
+<a class="btn alt" href="<?= url('/' . e($b['slug'])) ?>">Ver su página</a></div>

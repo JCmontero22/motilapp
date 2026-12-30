@@ -1,0 +1,3 @@
+<div class="stackv"><?= parte('titulo', ['titulo' => $pago ? 'Pago registrado' : 'Enviar aviso']) ?><p><?= $pago ? 'Avísale a la barbería que recibiste el pago.' : 'Aviso para ' . e($b['nombre']) . '.' ?> Puedes cambiar el texto.</p>
+<textarea id="wa-t" aria-label="Mensaje" style="min-height:170px"><?= e($texto) ?></textarea><p class="mute"><?= $b['telefono'] ? 'Teléfono de la barbería: ' . e($b['telefono']) : 'Esta barbería no ha escrito su teléfono. Elige el contacto en WhatsApp.' ?></p>
+<div class="acts"><a class="btn" id="wa-go" target="_blank" rel="noopener" href="<?= e(enlace_whatsapp($b['telefono'], $texto)) ?>">Enviar por WhatsApp</a><button class="btn alt" data-cerrar>Ahora no</button></div></div>

@@ -1,0 +1,4 @@
+# Si subes todo el proyecto a public_html, esto envía cada visita a la carpeta public
+# y deja fuera del alcance el código y la configuración.
+RewriteEngine On
+RewriteRule ^(.*)$ public/$1 [L]
