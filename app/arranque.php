@@ -16,11 +16,14 @@ spl_autoload_register(function (string $clase): void {
 });
 
 $archivo = getenv('MOTILAPP_CONFIG') ?: RAIZ . '/config/config.php';
-if (!is_file($archivo)) {
-    http_response_code(500);
-    exit('Falta config/config.php. Copia config/config.example.php y pon tus datos.');
+if (is_file($archivo)) {
+    Config::cargar(require $archivo);
+} elseif (PHP_SAPI === 'cli') {
+    exit("Falta config/config.php. Abre install.php en el navegador para crearlo.\n");
+} elseif (!defined('INSTALANDO')) {
+    header('Location: ' . App\Services\Instalador::base() . '/install.php');
+    exit;
 }
-Config::cargar(require $archivo);
 
 error_reporting(E_ALL);
 ini_set('display_errors', Config::get('mostrar_errores') ? '1' : '0');

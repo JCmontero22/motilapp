@@ -1,5 +1,6 @@
 <?php
-// Copia este archivo como config.php y pon tus datos.
+// install.php crea config.php por ti. Si prefieres hacerlo a mano, copia este archivo como config.php,
+// pon tus datos y abre install.php para crear las tablas.
 return [
     'url' => 'https://motilapp.com', // sin barra al final
     'db' => [

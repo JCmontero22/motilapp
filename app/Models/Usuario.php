@@ -46,7 +46,11 @@ final class Usuario extends Modelo
     public static function entrarComoAdmin(string $correo, string $clave): bool
     {
         $real = (string) (Config::get('admin')['clave'] ?? '');
-        if ($correo === '' || $correo !== self::correoAdmin() || mb_strlen($real) < 12 || !hash_equals($real, $clave)) {
+        if ($correo === '' || $correo !== self::correoAdmin() || mb_strlen($real) < 12) {
+            return false;
+        }
+        // install.php la guarda cifrada; si la escribiste a mano, se compara tal cual.
+        if (!(password_get_info($real)['algo'] ? password_verify($clave, $real) : hash_equals($real, $clave))) {
             return false;
         }
         Sesion::entrar(['admin' => self::sello($real)]);

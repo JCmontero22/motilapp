@@ -1,8 +1,8 @@
--- Base de datos de Motilapp. Impórtala una vez en phpMyAdmin.
+-- Base de datos de Motilapp. La crea install.php; también se puede importar en phpMyAdmin.
 -- Las horas se guardan como minutos desde medianoche (9:30 a. m. = 570), en la zona horaria de la barbería.
 SET NAMES utf8mb4;
 
-CREATE TABLE barberias (
+CREATE TABLE IF NOT EXISTS barberias (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   nombre VARCHAR(60) NOT NULL,
   slug VARCHAR(45) NOT NULL UNIQUE,
@@ -18,7 +18,7 @@ CREATE TABLE barberias (
   creada_en DATE NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE usuarios (
+CREATE TABLE IF NOT EXISTS usuarios (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   barberia_id INT UNSIGNED NOT NULL,
   correo VARCHAR(120) NOT NULL UNIQUE,
@@ -26,14 +26,14 @@ CREATE TABLE usuarios (
   FOREIGN KEY (barberia_id) REFERENCES barberias(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE recuperaciones (
+CREATE TABLE IF NOT EXISTS recuperaciones (
   huella CHAR(64) PRIMARY KEY,
   usuario_id INT UNSIGNED NOT NULL,
   vence DATETIME NOT NULL,
   FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE servicios (
+CREATE TABLE IF NOT EXISTS servicios (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   barberia_id INT UNSIGNED NOT NULL,
   nombre VARCHAR(60) NOT NULL,
@@ -44,7 +44,7 @@ CREATE TABLE servicios (
   FOREIGN KEY (barberia_id) REFERENCES barberias(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE barberos (
+CREATE TABLE IF NOT EXISTS barberos (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   barberia_id INT UNSIGNED NOT NULL,
   nombre VARCHAR(60) NOT NULL,
@@ -55,7 +55,7 @@ CREATE TABLE barberos (
   FOREIGN KEY (barberia_id) REFERENCES barberias(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE barbero_servicio (
+CREATE TABLE IF NOT EXISTS barbero_servicio (
   barbero_id INT UNSIGNED NOT NULL,
   servicio_id INT UNSIGNED NOT NULL,
   PRIMARY KEY (barbero_id, servicio_id),
@@ -64,7 +64,7 @@ CREATE TABLE barbero_servicio (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- barbero_id vacío: horario general de la barbería. dia: 0 = domingo ... 6 = sábado. Sin fila: ese día no abre.
-CREATE TABLE horarios (
+CREATE TABLE IF NOT EXISTS horarios (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   barberia_id INT UNSIGNED NOT NULL,
   barbero_id INT UNSIGNED NULL,
@@ -78,7 +78,7 @@ CREATE TABLE horarios (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- barbero_id vacío: ese día cierra toda la barbería.
-CREATE TABLE dias_libres (
+CREATE TABLE IF NOT EXISTS dias_libres (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   barberia_id INT UNSIGNED NOT NULL,
   barbero_id INT UNSIGNED NULL,
@@ -88,7 +88,7 @@ CREATE TABLE dias_libres (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Guarda copia del servicio, barbero y precio: si luego cambian o se borran, el historial no se altera.
-CREATE TABLE citas (
+CREATE TABLE IF NOT EXISTS citas (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   token CHAR(32) NOT NULL UNIQUE,
   barberia_id INT UNSIGNED NOT NULL,
@@ -109,7 +109,7 @@ CREATE TABLE citas (
   FOREIGN KEY (barberia_id) REFERENCES barberias(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE pagos (
+CREATE TABLE IF NOT EXISTS pagos (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   barberia_id INT UNSIGNED NOT NULL,
   fecha DATE NOT NULL,
@@ -122,13 +122,13 @@ CREATE TABLE pagos (
   FOREIGN KEY (barberia_id) REFERENCES barberias(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE ajustes (
+CREATE TABLE IF NOT EXISTS ajustes (
   clave VARCHAR(30) PRIMARY KEY,
   valor VARCHAR(300) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-INSERT INTO ajustes VALUES ('precio', '50000'), ('como_pagar', ''), ('whatsapp', '');
+INSERT IGNORE INTO ajustes VALUES ('precio', '50000'), ('como_pagar', ''), ('whatsapp', '');
 
-CREATE TABLE intentos (
+CREATE TABLE IF NOT EXISTS intentos (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   accion VARCHAR(20) NOT NULL,
   ip VARCHAR(45) NOT NULL,

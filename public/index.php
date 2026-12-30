@@ -7,6 +7,7 @@ use App\Core\Enrutador;
 use App\Core\ErrorUsuario;
 use App\Core\Sesion;
 use App\Core\Vista;
+use App\Services\Instalador;
 
 require dirname(__DIR__) . '/app/arranque.php';
 
@@ -30,6 +31,11 @@ try {
     (require RAIZ . '/config/rutas.php')($enrutador);
     $enrutador->despachar($metodo, '/' . trim($ruta, '/'));
 } catch (Throwable $e) {
+    // La base de datos está vacía: falta instalar.
+    if ($e instanceof PDOException && $e->getCode() === '42S02' && $metodo === 'GET') {
+        header('Location: ' . Instalador::base() . '/install.php');
+        exit;
+    }
     [$estado, $mensaje] = match (true) {
         $e instanceof ErrorUsuario => [$e->estado, $e->getMessage()],
         // Dos personas guardaron el mismo enlace o correo a la vez.
