@@ -7,6 +7,7 @@ use App\Core\Enrutador;
 use App\Core\ErrorUsuario;
 use App\Core\Sesion;
 use App\Core\Vista;
+use App\Models\Usuario;
 use App\Services\Instalador;
 
 require dirname(__DIR__) . '/app/arranque.php';
@@ -31,8 +32,8 @@ try {
     (require RAIZ . '/config/rutas.php')($enrutador);
     $enrutador->despachar($metodo, '/' . trim($ruta, '/'));
 } catch (Throwable $e) {
-    // La base de datos está vacía: falta instalar.
-    if ($e instanceof PDOException && $e->getCode() === '42S02' && $metodo === 'GET') {
+    // Faltan tablas o son de otro sistema: el instalador explica qué hacer.
+    if ($e instanceof PDOException && in_array($e->getCode(), ['42S02', '42S22'], true) && $metodo === 'GET') {
         header('Location: ' . Instalador::base() . '/install.php');
         exit;
     }
@@ -45,7 +46,8 @@ try {
     if ($estado === 500 || $e instanceof PDOException) {
         error_log((string) $e);
     }
-    if ($estado === 500 && Config::get('mostrar_errores')) {
+    // El administrador ve la causa; los demás, solo un mensaje general.
+    if ($estado === 500 && (Config::get('mostrar_errores') || Usuario::esAdmin())) {
         $mensaje = $e->getMessage();
     }
     http_response_code($estado);

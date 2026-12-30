@@ -22,9 +22,11 @@ $dominio = preg_replace('/^www\.|:\d+$/', '', $_SERVER['HTTP_HOST']);
 <?php elseif ($adminIncompleto): ?><p>Falta tu cuenta de administrador: escribe en <b>config/config.php</b> tu correo y una clave de 12 caracteres o más.</p><?php endif ?>
 <p>Entra con tu cuenta de administrador y, en "Precio y pago", escribe el valor de la mensualidad y cómo te pagan.</p><a class="btn" href="<?= e($sitio) ?>/entrar">Entrar</a>
 <?php elseif ($paso === 'tablas'): ?>
-<p>Encontramos tu archivo <b>config/config.php</b>. Falta crear las tablas en esa base de datos.</p>
+<?php if ($error): ?><p>Corrige <b>config/config.php</b> y vuelve a cargar esta página.</p><a class="btn" href="<?= e($sitio) ?>/install.php">Volver a revisar</a>
+<?php else: ?><p>Encontramos tu archivo <b>config/config.php</b>. Falta crear las tablas en esa base de datos.</p>
 <?php if ($adminIncompleto): ?><p class="note">Recuerda escribir también tu correo de administrador y una clave de 12 caracteres o más.</p><?php endif ?>
 <form method="post"><button class="btn" style="width:100%">Crear las tablas</button></form>
+<?php endif ?>
 <?php else: ?>
 <p>Primero crea la base de datos vacía y su usuario desde el panel de tu hosting. Aquí se crean las tablas y la configuración.</p>
 <form method="post" class="stackv" autocomplete="off"><h2>Base de datos</h2>

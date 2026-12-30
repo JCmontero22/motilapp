@@ -4,7 +4,7 @@ Reserva de citas para barberías. PHP 8.1 o superior, MySQL 5.7/8 o MariaDB, jQu
 
 ## Subirla a un hosting con cPanel
 
-1. **Base de datos.** En "Bases de datos MySQL" crea una base vacía y un usuario con clave, y dale al usuario todos los privilegios sobre esa base.
+1. **Base de datos.** En "Bases de datos MySQL" crea una base vacía y un usuario con clave, y dale al usuario todos los privilegios sobre esa base. No uses la base de otro sistema: algunas tablas tienen nombres comunes, como `usuarios`.
 2. **Archivos.** En el Administrador de archivos sube el .zip a tu carpeta de inicio (al lado de `public_html`, no adentro) y extráelo.
 3. **Dominio.** En "Dominios", haz que tu dominio apunte a la carpeta `public` del proyecto.
    Si tu hosting no deja cambiar esa carpeta, copia todo el contenido del proyecto dentro de `public_html`, incluidos los archivos `.htaccess`. También funciona, y el código queda protegido.

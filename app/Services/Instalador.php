@@ -43,6 +43,7 @@ final class Instalador
 
     public static function instalada(): bool
     {
+        self::revisarTablasAjenas();
         try {
             // "intentos" es la última tabla del esquema: si está, están todas.
             BaseDatos::valor('SELECT COUNT(*) FROM intentos');
@@ -52,6 +53,26 @@ final class Instalador
                 return false;
             }
             throw self::explicar($e);
+        }
+    }
+
+    /** Si la base ya tiene una tabla con el mismo nombre pero otras columnas, es de otro sistema: no se instala encima. */
+    private static function revisarTablasAjenas(): void
+    {
+        try {
+            $actuales = [];
+            foreach (BaseDatos::todas('SELECT table_name AS tabla, column_name AS columna FROM information_schema.columns WHERE table_schema = DATABASE()') as $c) {
+                $actuales[$c['tabla']][] = $c['columna'];
+            }
+        } catch (PDOException $e) {
+            throw self::explicar($e);
+        }
+        preg_match_all('/^CREATE TABLE IF NOT EXISTS (\w+) \((.*?)^\)/ms', (string) file_get_contents(RAIZ . '/database/esquema.sql'), $tablas, PREG_SET_ORDER);
+        foreach ($tablas as [, $tabla, $cuerpo]) {
+            preg_match_all('/^  ([a-z_]+) [A-Z]/m', $cuerpo, $columnas);
+            if (isset($actuales[$tabla]) && array_diff($columnas[1], $actuales[$tabla])) {
+                throw new ErrorUsuario("Esa base de datos ya tiene una tabla \"$tabla\" de otro sistema. Crea una base de datos vacía, solo para Motilapp, y cambia el nombre, el usuario y la clave en config/config.php.");
+            }
         }
     }
 
@@ -96,7 +117,12 @@ final class Instalador
             self::crearTablas();
         }
         $texto = "<?php\n// Configuración creada por install.php. La clave de administrador está cifrada;\n// para cambiarla, escribe aquí una nueva de 12 caracteres o más.\nreturn " . var_export($config, true) . ";\n";
-        return @file_put_contents(RAIZ . '/config/config.php', $texto) === false ? $texto : '';
+        $archivo = RAIZ . '/config/config.php';
+        $escrito = @file_put_contents($archivo, $texto) !== false;
+        if ($escrito && function_exists('opcache_invalidate')) {
+            @opcache_invalidate($archivo, true); // que PHP no siga usando una copia anterior
+        }
+        return $escrito ? '' : $texto;
     }
 
     /** Servidor y nombre van en la cadena de conexión: no pueden traer separadores. */
