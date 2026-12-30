@@ -10,11 +10,11 @@ use App\Core\Sesion;
 
 final class Usuario extends Modelo
 {
-    protected const TABLA = 'usuarios';
+    protected const TABLA = 'usuarios_motilapp';
 
     public static function porCorreo(string $correo): ?array
     {
-        return BaseDatos::una('SELECT * FROM usuarios WHERE correo = ?', [$correo]);
+        return BaseDatos::una('SELECT * FROM usuarios_motilapp WHERE correo = ?', [$correo]);
     }
 
     public static function comprobar(string $correo, string $clave): ?array

@@ -15,9 +15,9 @@ final class Limite
     {
         $ip = $_SERVER['REMOTE_ADDR'] ?? '';
         $desde = time() - 600;
-        BaseDatos::ejecutar('DELETE FROM intentos WHERE momento < ?', [$desde]);
-        BaseDatos::ejecutar('INSERT INTO intentos (accion, ip, momento) VALUES (?, ?, ?)', [$accion, $ip, time()]);
-        if (BaseDatos::valor('SELECT COUNT(*) FROM intentos WHERE accion = ? AND ip = ?', [$accion, $ip]) > self::MAXIMOS[$accion]) {
+        BaseDatos::ejecutar('DELETE FROM intentos_motilapp WHERE momento < ?', [$desde]);
+        BaseDatos::ejecutar('INSERT INTO intentos_motilapp (accion, ip, momento) VALUES (?, ?, ?)', [$accion, $ip, time()]);
+        if (BaseDatos::valor('SELECT COUNT(*) FROM intentos_motilapp WHERE accion = ? AND ip = ?', [$accion, $ip]) > self::MAXIMOS[$accion]) {
             throw new ErrorUsuario('Demasiados intentos. Espera unos minutos.', 429);
         }
     }

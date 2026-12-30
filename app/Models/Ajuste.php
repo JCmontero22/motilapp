@@ -10,13 +10,13 @@ final class Ajuste
 {
     public static function todos(): array
     {
-        return array_column(BaseDatos::todas('SELECT clave, valor FROM ajustes'), 'valor', 'clave') + ['precio' => '50000', 'como_pagar' => '', 'whatsapp' => ''];
+        return array_column(BaseDatos::todas('SELECT clave, valor FROM ajustes_motilapp'), 'valor', 'clave') + ['precio' => '50000', 'como_pagar' => '', 'whatsapp' => ''];
     }
 
     public static function guardar(array $datos): void
     {
         foreach ($datos as $clave => $valor) {
-            BaseDatos::ejecutar('REPLACE INTO ajustes (clave, valor) VALUES (?, ?)', [$clave, (string) $valor]);
+            BaseDatos::ejecutar('REPLACE INTO ajustes_motilapp (clave, valor) VALUES (?, ?)', [$clave, (string) $valor]);
         }
     }
 }

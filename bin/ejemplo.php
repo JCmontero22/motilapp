@@ -15,7 +15,7 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 require dirname(__DIR__) . '/app/arranque.php';
-if (App\Core\BaseDatos::valor('SELECT COUNT(*) FROM barberias')) {
+if (App\Core\BaseDatos::valor('SELECT COUNT(*) FROM barberias_motilapp')) {
     exit("Ya hay barberías registradas: no se cargó nada.\n");
 }
 $hoy = Suscripcion::hoy();

@@ -45,8 +45,8 @@ final class Instalador
     {
         self::revisarTablasAjenas();
         try {
-            // "intentos" es la última tabla del esquema: si está, están todas.
-            BaseDatos::valor('SELECT COUNT(*) FROM intentos');
+            // "intentos_motilapp" es la última tabla del esquema: si está, están todas.
+            BaseDatos::valor('SELECT COUNT(*) FROM intentos_motilapp');
             return true;
         } catch (PDOException $e) {
             if ($e->getCode() === '42S02') {
@@ -71,7 +71,7 @@ final class Instalador
         foreach ($tablas as [, $tabla, $cuerpo]) {
             preg_match_all('/^  ([a-z_]+) [A-Z]/m', $cuerpo, $columnas);
             if (isset($actuales[$tabla]) && array_diff($columnas[1], $actuales[$tabla])) {
-                throw new ErrorUsuario("Esa base de datos ya tiene una tabla \"$tabla\" de otro sistema. Crea una base de datos vacía, solo para Motilapp, y cambia el nombre, el usuario y la clave en config/config.php.");
+                throw new ErrorUsuario("Esa base de datos ya tiene una tabla \"$tabla\" de otro sistema. Usa otra base de datos y cambia el nombre, el usuario y la clave en config/config.php.");
             }
         }
     }

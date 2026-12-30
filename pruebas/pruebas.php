@@ -56,7 +56,7 @@ function rechaza(callable $f, string $parte = ''): bool
     return false;
 }
 
-BaseDatos::ejecutar('DELETE FROM barberias');
+BaseDatos::ejecutar('DELETE FROM barberias_motilapp');
 $hoy = Suscripcion::hoy();
 $dia = ['abre' => 540, 'cierra' => 1140, 'descanso_inicio' => 780, 'descanso_fin' => 840];
 $nueva = function (string $nombre) use ($hoy, $dia): array {
@@ -165,6 +165,6 @@ revisar('horas', hora(0) === "12:00\u{a0}a.\u{a0}m." && hora(750) === "12:30\u{a
 $ics = Calendario::ics(['fecha' => '2027-01-05', 'inicio' => 600] + Cita::porToken($tk), $b);
 revisar('calendario en UTC con aviso', str_contains($ics, 'DTSTART:20270105T150000Z') && str_contains($ics, 'TRIGGER:-PT1H'));
 
-BaseDatos::ejecutar('DELETE FROM barberias');
+BaseDatos::ejecutar('DELETE FROM barberias_motilapp');
 echo "$bien pruebas bien, $mal con fallas.\n";
 exit($mal ? 1 : 0);

@@ -10,16 +10,16 @@ use App\Services\Suscripcion;
 
 final class Pago extends Modelo
 {
-    protected const TABLA = 'pagos';
+    protected const TABLA = 'pagos_motilapp';
 
     public static function lista(int $barberiaId): array
     {
-        return BaseDatos::todas('SELECT * FROM pagos WHERE barberia_id = ? ORDER BY id DESC', [$barberiaId]);
+        return BaseDatos::todas('SELECT * FROM pagos_motilapp WHERE barberia_id = ? ORDER BY id DESC', [$barberiaId]);
     }
 
     public static function recibidoEnMes(string $mes): int
     {
-        return (int) BaseDatos::valor('SELECT COALESCE(SUM(valor), 0) FROM pagos WHERE fecha BETWEEN ? AND LAST_DAY(?)', ["$mes-01", "$mes-01"]);
+        return (int) BaseDatos::valor('SELECT COALESCE(SUM(valor), 0) FROM pagos_motilapp WHERE fecha BETWEEN ? AND LAST_DAY(?)', ["$mes-01", "$mes-01"]);
     }
 
     /** El pago suma desde el vencimiento; si ya estaba pausada, desde hoy, para no cobrar los días sin servicio. */
